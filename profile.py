@@ -13,6 +13,7 @@ HARDWARE_TYPE = "d710"
 LOCAL_REPO_DIR="/local/repository"
 SCRIPT_PATH = "{}/bin/hello-world.sh".format(LOCAL_REPO_DIR)
 DEFAULT_DIRECTORY_PATH = "/var/tmp"
+DEFAULT_FILE_NAME = "helloworld.txt"
 
 # Top level objects needed to create other profile constructs
 pc = portal.Context()
@@ -26,13 +27,18 @@ pc.defineParameter(
     defaultValue = DEFAULT_DIRECTORY_PATH,
     longDescription = "Filesystem directory path where the output of the 'hello-world' startup script will be created.")
 
-#
 # *** FIRST REQUIRED CHANGE: Add a filename parameter here for where
 # the output of the startup script will go. The `name` argument should
 # be set to `file_name`. Use the `defineParameter()` call above as a
 # template. Do not simply uncomment the line below. That will not work...
-#
-# pc.defineParameter(...)
+
+# Parameter specifying the file name for the startup script's output file.
+pc.defineParameter(
+    name = "file_name",
+    description = "Hello world file name",
+    typ = portal.ParameterType.STRING,
+    defaultValue = DEFAULT_FILE_NAME,
+    longDescription = "File name for the output of the 'hello-world' startup script.")
 
 # Process the parameters defined above
 params = pc.bindParameters()
@@ -57,8 +63,8 @@ if hasattr(params, "directory_path") and hasattr(params, "file_name"):
     #
     # Note: Don't simply uncomment the line below; doing so will
     # result in a syntax error!
-    #
-    # startup_script = "{} ...".format(SCRIPT_PATH, ..)
+
+    startup_script = "{} {}/{}".format(SCRIPT_PATH, params.directory_path, params.file_name)
     node.addService(pg.Execute(shell="bash", command=startup_script))
 
 # The portal expects this function to be called a the end of a profile script.
